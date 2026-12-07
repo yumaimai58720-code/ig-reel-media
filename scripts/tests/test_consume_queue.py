@@ -1,4 +1,4 @@
-from consume_queue import consume, pick_next_pending
+from consume_queue import _is_dry_run, consume, pick_next_pending
 
 
 def test_pick_next_pending_returns_lowest_order():
@@ -34,6 +34,16 @@ def test_consume_reports_empty_queue():
     new_queue, message = consume([], "17841460958965215")
     assert new_queue == []
     assert "空" in message
+
+
+def test_is_dry_run_reads_true_from_env(monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "true")
+    assert _is_dry_run() is True
+
+
+def test_is_dry_run_defaults_false_when_unset(monkeypatch):
+    monkeypatch.delenv("DRY_RUN", raising=False)
+    assert _is_dry_run() is False
 
 
 def test_consume_passes_cover_url_and_ai_flag(mocker):

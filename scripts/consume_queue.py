@@ -1,4 +1,5 @@
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -6,6 +7,10 @@ from zoneinfo import ZoneInfo
 import windsor_client
 
 QUEUE_PATH = Path(__file__).resolve().parent.parent / "docs" / "data" / "post_queue.json"
+
+
+def _is_dry_run() -> bool:
+    return os.environ.get("DRY_RUN", "false").lower() == "true"
 
 
 def pick_next_pending(queue: list[dict]) -> dict | None:
@@ -45,7 +50,7 @@ def main() -> None:
 
     queue = json.loads(QUEUE_PATH.read_text(encoding="utf-8"))
     account_id = "17841460958965215"
-    new_queue, message = consume(queue, account_id)
+    new_queue, message = consume(queue, account_id, dry_run=_is_dry_run())
     QUEUE_PATH.write_text(json.dumps(new_queue, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     remaining = sum(1 for entry in new_queue if entry["status"] == "pending")
