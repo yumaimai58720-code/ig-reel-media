@@ -1,0 +1,843 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Reel Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --bg: #f5f3ef;
+    --surface: #ffffff;
+    --surface-2: #ece8e0;
+    --border: #ddd7cb;
+    --text: #1c2227;
+    --text-dim: #6b6f66;
+    --accent: #c97f1e;
+    --accent-ink: #ffffff;
+    --good: #2f8f55;
+    --warn: #b8860b;
+    --bad: #c0392b;
+    --radius: 10px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14181c;
+      --surface: #1c2227;
+      --surface-2: #242b31;
+      --border: #30383e;
+      --text: #e8e6e0;
+      --text-dim: #9aa3a8;
+      --accent: #e8a33d;
+      --accent-ink: #14181c;
+      --good: #5fbf7a;
+      --warn: #f2b84b;
+      --bad: #e8564a;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #14181c;
+    --surface: #1c2227;
+    --surface-2: #242b31;
+    --border: #30383e;
+    --text: #e8e6e0;
+    --text-dim: #9aa3a8;
+    --accent: #e8a33d;
+    --accent-ink: #14181c;
+    --good: #5fbf7a;
+    --warn: #f2b84b;
+    --bad: #e8564a;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo",
+      -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-feature-settings: "tnum" 1;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+  }
+
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+  }
+
+  .topbar .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .brand .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .topbar .meta {
+    text-align: right;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .meta strong {
+    color: var(--text);
+  }
+
+  .toggle-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .toggle-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .toggle-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+  }
+
+  .stat-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .stat-tile .label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .stat-tile .value {
+    font-size: 26px;
+    font-weight: 700;
+  }
+
+  .stat-tile .delta {
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .delta.up { color: var(--good); }
+  .delta.down { color: var(--bad); }
+  .delta.flat { color: var(--text-dim); }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .panel-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .panel-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 680px;
+  }
+
+  th, td {
+    text-align: right;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  th:first-child, td:first-child,
+  th:nth-child(2), td:nth-child(2) {
+    text-align: left;
+  }
+
+  th {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+
+  tbody tr:hover {
+    background: var(--surface-2);
+  }
+
+  .views-bar-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .views-bar-track {
+    width: 60px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+
+  .views-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+  }
+
+  .caption-cell {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .permalink {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .permalink:hover {
+    text-decoration: underline;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .rank-row .rank-num {
+    font-weight: 700;
+    color: var(--text-dim);
+    width: 24px;
+    display: inline-block;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 640px) {
+    .cards { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card.advisor {
+    border-color: var(--accent);
+  }
+
+  .card .card-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card.advisor .card-eyebrow {
+    color: var(--accent);
+  }
+
+  .card p {
+    margin: 0;
+    font-size: 14px;
+    white-space: pre-wrap;
+  }
+
+  .empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+
+  .footer-note {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-align: center;
+  }
+</style>
+
+<div class="page">
+  <div class="topbar">
+    <div class="brand">
+      <span class="eyebrow">Reel Lab · jobsupport_lab</span>
+      <h1 id="pageTitle">日次パフォーマンス</h1>
+    </div>
+    <div class="meta" id="topMeta">読み込み中…</div>
+  </div>
+
+  <div class="toggle-row" id="granularityToggle">
+    <button class="toggle-btn active" data-g="day">日次</button>
+    <button class="toggle-btn" data-g="week">週次</button>
+    <button class="toggle-btn" data-g="month">月次</button>
+  </div>
+
+  <div class="stats" id="statTiles"></div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="tableTitle">動画 × 日ごとの推移</h2>
+      <span class="footer-note" id="rowCount"></span>
+    </div>
+    <div class="table-scroll">
+      <table id="postTable">
+        <thead>
+          <tr id="tableHeadRow">
+            <th>期間</th>
+            <th>動画</th>
+            <th>views</th>
+            <th>reach</th>
+            <th>いいね</th>
+            <th>保存</th>
+            <th>シェア</th>
+          </tr>
+        </thead>
+        <tbody id="postRows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="postEmpty" style="display:none">まだ投稿データがありません。新しいリールを投稿すると、次回の自動更新(毎日)から反映されます。</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2>バズ投稿ランキング(累計views)</h2>
+      <span class="footer-note" id="rankCount"></span>
+    </div>
+    <div class="table-scroll">
+      <table id="rankTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>動画</th>
+            <th>累計views</th>
+            <th>累計reach</th>
+            <th>最大単日増分(views)</th>
+          </tr>
+        </thead>
+        <tbody id="rankRows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="rankEmpty" style="display:none">まだランキングを出せるデータがありません。</div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <span class="card-eyebrow">今週のジャンルトレンド</span>
+      <p id="trendText">データ待ち</p>
+    </div>
+    <div class="card advisor">
+      <span class="card-eyebrow">次の投稿提案</span>
+      <p id="adviceText">データ待ち</p>
+    </div>
+  </div>
+
+  <div class="footer-note" id="footerNote"></div>
+</div>
+
+<script>
+  const fmt = new Intl.NumberFormat("ja-JP");
+  const num = (v) => (typeof v === "number" && !isNaN(v) ? v : 0);
+  const setText = (el, text) => { el.textContent = text; };
+  const METRIC_KEYS = ["media_views", "media_reach", "media_like_count", "media_saved", "media_shares"];
+
+  function mediaTypeLabel(t) {
+    if (t === "REEL" || t === "REELS") return "リール";
+    if (t === "VIDEO") return "動画";
+    if (t === "CAROUSEL_ALBUM") return "カルーセル";
+    if (t === "IMAGE") return "画像";
+    return t || "-";
+  }
+
+  function mondayOf(dateStr) {
+    const d = new Date(dateStr + "T00:00:00Z");
+    if (isNaN(d.getTime())) return dateStr;
+    const dayNum = (d.getUTCDay() + 6) % 7;
+    d.setUTCDate(d.getUTCDate() - dayNum);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function monthOf(dateStr) {
+    return (dateStr || "").slice(0, 7);
+  }
+
+  function shortLabel(dateStr) {
+    const d = new Date(dateStr + "T00:00:00Z");
+    if (isNaN(d.getTime())) return dateStr;
+    return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+  }
+
+  function weekLabel(mondayStr) {
+    return `${shortLabel(mondayStr)}週`;
+  }
+
+  function monthLabel(monthStr) {
+    const [y, m] = (monthStr || "").split("-");
+    return m ? `${y}/${m}` : monthStr;
+  }
+
+  // Build per-media sorted snapshot series, then per-media daily gain series.
+  function buildDailyRows(snapshotDocs) {
+    const byMedia = new Map();
+    for (const doc of snapshotDocs) {
+      const d = doc.data();
+      if (!d || !d.media_id || !d.date) continue;
+      if (!byMedia.has(d.media_id)) byMedia.set(d.media_id, []);
+      byMedia.get(d.media_id).push(d);
+    }
+
+    const dailyRows = [];
+    const mediaInfo = new Map();
+
+    for (const [mediaId, snaps] of byMedia) {
+      snaps.sort((a, b) => a.date.localeCompare(b.date));
+      const latest = snaps[snaps.length - 1];
+      mediaInfo.set(mediaId, {
+        media_id: mediaId,
+        caption: latest.media_caption || "",
+        permalink: latest.media_permalink || "",
+        media_type: latest.media_type || "",
+        timestamp: latest.timestamp || latest.date,
+        latest: latest,
+      });
+
+      let prev = null;
+      for (const snap of snaps) {
+        const row = { media_id: mediaId, date: snap.date };
+        for (const key of METRIC_KEYS) {
+          const cur = num(snap[key]);
+          const prevVal = prev ? num(prev[key]) : 0;
+          row[key] = Math.max(0, cur - prevVal);
+        }
+        dailyRows.push(row);
+        prev = snap;
+      }
+    }
+
+    return { dailyRows, mediaInfo };
+  }
+
+  function rollup(dailyRows, keyFn) {
+    const map = new Map();
+    for (const row of dailyRows) {
+      const bucket = keyFn(row.date);
+      const k = row.media_id + "|" + bucket;
+      if (!map.has(k)) {
+        const base = { media_id: row.media_id, bucket };
+        for (const key of METRIC_KEYS) base[key] = 0;
+        map.set(k, base);
+      }
+      const agg = map.get(k);
+      for (const key of METRIC_KEYS) agg[key] += num(row[key]);
+    }
+    return Array.from(map.values());
+  }
+
+  function renderStatTiles(rows, prevTotals) {
+    const totals = rows.reduce(
+      (acc, r) => {
+        acc.views += num(r.media_views);
+        acc.reach += num(r.media_reach);
+        acc.likes += num(r.media_like_count);
+        acc.saves += num(r.media_saved);
+        return acc;
+      },
+      { views: 0, reach: 0, likes: 0, saves: 0 }
+    );
+
+    const tiles = [
+      { label: "views合計", value: totals.views, prev: prevTotals?.views },
+      { label: "reach合計", value: totals.reach, prev: prevTotals?.reach },
+      { label: "いいね合計", value: totals.likes, prev: prevTotals?.likes },
+      { label: "保存合計", value: totals.saves, prev: prevTotals?.saves },
+    ];
+
+    const wrap = document.getElementById("statTiles");
+    wrap.innerHTML = "";
+    for (const t of tiles) {
+      const tile = document.createElement("div");
+      tile.className = "stat-tile";
+
+      const label = document.createElement("div");
+      label.className = "label";
+      setText(label, t.label);
+
+      const value = document.createElement("div");
+      value.className = "value";
+      setText(value, fmt.format(t.value));
+
+      tile.appendChild(label);
+      tile.appendChild(value);
+
+      if (typeof t.prev === "number") {
+        const delta = document.createElement("div");
+        const diff = t.value - t.prev;
+        const pct = t.prev > 0 ? Math.round((diff / t.prev) * 100) : null;
+        let cls = "flat", sign = "";
+        if (diff > 0) { cls = "up"; sign = "+"; }
+        else if (diff < 0) { cls = "down"; }
+        delta.className = "delta " + cls;
+        setText(delta, pct === null ? "前期間データなし" : `${sign}${pct}% 前期間比`);
+        tile.appendChild(delta);
+      }
+
+      wrap.appendChild(tile);
+    }
+  }
+
+  function renderTable(rows, mediaInfo, granularity) {
+    const rowsEl = document.getElementById("postRows");
+    const empty = document.getElementById("postEmpty");
+    const table = document.getElementById("postTable");
+    rowsEl.innerHTML = "";
+
+    if (rows.length === 0) {
+      table.style.display = "none";
+      empty.style.display = "block";
+      setText(document.getElementById("rowCount"), "");
+      return;
+    }
+
+    table.style.display = "table";
+    empty.style.display = "none";
+    setText(document.getElementById("rowCount"), `${rows.length}件`);
+
+    const maxViews = Math.max(1, ...rows.map((r) => num(r.media_views)));
+
+    for (const r of rows) {
+      const info = mediaInfo.get(r.media_id) || {};
+      const tr = document.createElement("tr");
+
+      const tdPeriod = document.createElement("td");
+      const periodLabel =
+        granularity === "day" ? shortLabel(r.date) :
+        granularity === "week" ? weekLabel(r.bucket) :
+        monthLabel(r.bucket);
+      setText(tdPeriod, periodLabel);
+
+      const tdMedia = document.createElement("td");
+      tdMedia.className = "caption-cell";
+      if (info.permalink && typeof info.permalink === "string" && info.permalink.startsWith("https://")) {
+        const a = document.createElement("a");
+        a.className = "permalink";
+        a.href = info.permalink;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        setText(a, mediaTypeLabel(info.media_type) + "・" + shortLabel((info.timestamp || "").slice(0, 10)));
+        tdMedia.appendChild(a);
+      } else {
+        setText(tdMedia, mediaTypeLabel(info.media_type) + "・" + (info.media_id || "").slice(-6));
+      }
+
+      const tdViews = document.createElement("td");
+      const cell = document.createElement("div");
+      cell.className = "views-bar-cell";
+      const track = document.createElement("div");
+      track.className = "views-bar-track";
+      const fill = document.createElement("div");
+      fill.className = "views-bar-fill";
+      fill.style.width = `${Math.round((num(r.media_views) / maxViews) * 100)}%`;
+      track.appendChild(fill);
+      const viewsLabel = document.createElement("span");
+      setText(viewsLabel, fmt.format(num(r.media_views)));
+      cell.appendChild(viewsLabel);
+      cell.appendChild(track);
+      tdViews.appendChild(cell);
+
+      const tdReach = document.createElement("td");
+      setText(tdReach, fmt.format(num(r.media_reach)));
+
+      const tdLikes = document.createElement("td");
+      setText(tdLikes, fmt.format(num(r.media_like_count)));
+
+      const tdSaves = document.createElement("td");
+      setText(tdSaves, fmt.format(num(r.media_saved)));
+
+      const tdShares = document.createElement("td");
+      setText(tdShares, fmt.format(num(r.media_shares)));
+
+      tr.append(tdPeriod, tdMedia, tdViews, tdReach, tdLikes, tdSaves, tdShares);
+      rowsEl.appendChild(tr);
+    }
+  }
+
+  function renderRanking(mediaInfo, dailyRows) {
+    const rowsEl = document.getElementById("rankRows");
+    const empty = document.getElementById("rankEmpty");
+    const table = document.getElementById("rankTable");
+    rowsEl.innerHTML = "";
+
+    const maxDailyViewsByMedia = new Map();
+    for (const row of dailyRows) {
+      const cur = maxDailyViewsByMedia.get(row.media_id) || 0;
+      maxDailyViewsByMedia.set(row.media_id, Math.max(cur, num(row.media_views)));
+    }
+
+    const ranked = Array.from(mediaInfo.values())
+      .map((info) => ({
+        info,
+        totalViews: num(info.latest?.media_views),
+        totalReach: num(info.latest?.media_reach),
+        maxDailyViews: maxDailyViewsByMedia.get(info.media_id) || 0,
+      }))
+      .sort((a, b) => b.totalViews - a.totalViews)
+      .slice(0, 10);
+
+    if (ranked.length === 0) {
+      table.style.display = "none";
+      empty.style.display = "block";
+      setText(document.getElementById("rankCount"), "");
+      return;
+    }
+
+    table.style.display = "table";
+    empty.style.display = "none";
+    setText(document.getElementById("rankCount"), `${ranked.length}件`);
+
+    ranked.forEach((r, i) => {
+      const tr = document.createElement("tr");
+      tr.className = "rank-row";
+
+      const tdRank = document.createElement("td");
+      setText(tdRank, String(i + 1));
+
+      const tdMedia = document.createElement("td");
+      tdMedia.className = "caption-cell";
+      if (r.info.permalink && typeof r.info.permalink === "string" && r.info.permalink.startsWith("https://")) {
+        const a = document.createElement("a");
+        a.className = "permalink";
+        a.href = r.info.permalink;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        setText(a, mediaTypeLabel(r.info.media_type) + "・" + shortLabel((r.info.timestamp || "").slice(0, 10)));
+        tdMedia.appendChild(a);
+      } else {
+        setText(tdMedia, mediaTypeLabel(r.info.media_type));
+      }
+      if (i === 0 && r.totalViews > 0) {
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        setText(badge, "TOP");
+        tdMedia.appendChild(badge);
+      }
+
+      const tdViews = document.createElement("td");
+      setText(tdViews, fmt.format(r.totalViews));
+
+      const tdReach = document.createElement("td");
+      setText(tdReach, fmt.format(r.totalReach));
+
+      const tdSpike = document.createElement("td");
+      setText(tdSpike, fmt.format(r.maxDailyViews));
+
+      tr.append(tdRank, tdMedia, tdViews, tdReach, tdSpike);
+      rowsEl.appendChild(tr);
+    });
+  }
+
+  function renderWeeklyReport(report) {
+    setText(document.getElementById("trendText"), report?.trend_summary || "まだ調査結果がありません。");
+    setText(document.getElementById("adviceText"), report?.next_post_advice || "まだ提案がありません。");
+  }
+
+  async function main() {
+    let snapshotDocs = [];
+    let latestReports = [];
+    let granularity = "day";
+
+    const titleByG = {
+      day: "動画 × 日ごとの推移",
+      week: "動画 × 週ごとの推移",
+      month: "動画 × 月ごとの推移",
+    };
+    const pageTitleByG = { day: "日次パフォーマンス", week: "週次パフォーマンス", month: "月次パフォーマンス" };
+
+    function currentBucketKey(dateStr, g) {
+      if (g === "day") return dateStr;
+      if (g === "week") return mondayOf(dateStr);
+      return monthOf(dateStr);
+    }
+
+    function recompute() {
+      const { dailyRows, mediaInfo } = buildDailyRows(snapshotDocs);
+
+      let rows;
+      if (granularity === "day") {
+        rows = dailyRows.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 120);
+      } else if (granularity === "week") {
+        rows = rollup(dailyRows, mondayOf).sort((a, b) => b.bucket.localeCompare(a.bucket)).slice(0, 60);
+      } else {
+        rows = rollup(dailyRows, monthOf).sort((a, b) => b.bucket.localeCompare(a.bucket)).slice(0, 36);
+      }
+
+      // current vs previous bucket, across all media, for stat tiles
+      const today = new Date().toISOString().slice(0, 10);
+      const curKey = currentBucketKey(today, granularity);
+      let prevKey;
+      if (granularity === "day") {
+        const d = new Date(today + "T00:00:00Z");
+        d.setUTCDate(d.getUTCDate() - 1);
+        prevKey = d.toISOString().slice(0, 10);
+      } else if (granularity === "week") {
+        const d = new Date(mondayOf(today) + "T00:00:00Z");
+        d.setUTCDate(d.getUTCDate() - 7);
+        prevKey = d.toISOString().slice(0, 10);
+      } else {
+        const [y, m] = monthOf(today).split("-").map(Number);
+        const d = new Date(Date.UTC(y, m - 2, 1));
+        prevKey = monthOf(d.toISOString().slice(0, 10));
+      }
+
+      const bucketKeyOf = (r) => (granularity === "day" ? r.date : r.bucket);
+      const curRows = rows.filter((r) => bucketKeyOf(r) === curKey);
+      const prevRows = rows.filter((r) => bucketKeyOf(r) === prevKey);
+      const sumMetric = (list, key) => list.reduce((s, r) => s + num(r[key]), 0);
+      const prevTotals = prevRows.length
+        ? {
+            views: sumMetric(prevRows, "media_views"),
+            reach: sumMetric(prevRows, "media_reach"),
+            likes: sumMetric(prevRows, "media_like_count"),
+            saves: sumMetric(prevRows, "media_saved"),
+          }
+        : null;
+
+      renderStatTiles(curRows, prevTotals);
+      renderTable(rows, mediaInfo, granularity);
+      renderRanking(mediaInfo, dailyRows);
+
+      const latestReport = latestReports[0]?.data();
+      renderWeeklyReport(latestReport);
+
+      setText(document.getElementById("pageTitle"), pageTitleByG[granularity]);
+      setText(document.getElementById("tableTitle"), titleByG[granularity]);
+      setText(
+        document.getElementById("topMeta"),
+        dailyRows.length ? `最新データ日: ${dailyRows[dailyRows.length - 1]?.date || "-"}` : "データ待ち"
+      );
+      setText(
+        document.getElementById("footerNote"),
+        latestReport?.generated_at ? `トレンド調査 最終更新: ${latestReport.generated_at}` : ""
+      );
+    }
+
+    for (const btn of document.querySelectorAll("#granularityToggle .toggle-btn")) {
+      btn.addEventListener("click", () => {
+        granularity = btn.dataset.g;
+        for (const b of document.querySelectorAll("#granularityToggle .toggle-btn")) {
+          b.classList.toggle("active", b === btn);
+        }
+        recompute();
+      });
+    }
+
+    try {
+      const [snapshotsRes, reportsRes] = await Promise.all([
+        fetch("data/post_snapshots.json"),
+        fetch("data/weekly_reports.json"),
+      ]);
+      const snapshots = await snapshotsRes.json();
+      const reports = await reportsRes.json();
+
+      snapshotDocs = snapshots
+        .slice()
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .slice(0, 1000)
+        .map((item) => ({ data: () => item }));
+
+      latestReports = reports
+        .slice()
+        .sort((a, b) => b.week_start.localeCompare(a.week_start))
+        .slice(0, 2)
+        .map((item) => ({ data: () => item }));
+
+      recompute();
+    } catch (err) {
+      setText(document.getElementById("topMeta"), "読み込みエラー");
+    }
+  }
+
+  main();
+</script>
