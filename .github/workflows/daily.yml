@@ -1,0 +1,56 @@
+name: Daily automation
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Skip the actual Instagram post (log payload only)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: daily-automation
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        working-directory: scripts
+        run: pip install -r requirements.txt
+
+      - name: Fetch daily snapshot
+        working-directory: scripts
+        env:
+          WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
+        run: python fetch_snapshot.py
+
+      - name: Consume post queue
+        working-directory: scripts
+        env:
+          WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: python consume_queue.py
+
+      - name: Commit and push data changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet; then
+            echo "No data changes to commit"
+            exit 0
+          fi
+          git add docs/data/post_snapshots.json docs/data/post_queue.json
+          git commit -m "chore: daily snapshot/queue update"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push || (git pull --rebase origin "${GITHUB_REF_NAME}" && git push)
