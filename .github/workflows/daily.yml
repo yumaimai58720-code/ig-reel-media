@@ -14,6 +14,9 @@ concurrency:
   group: daily-automation
   cancel-in-progress: false
 
+permissions:
+  contents: write
+
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -43,6 +46,7 @@ jobs:
         run: python consume_queue.py
 
       - name: Commit and push data changes
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

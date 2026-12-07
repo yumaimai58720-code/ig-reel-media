@@ -13,18 +13,25 @@ def _api_key() -> str:
     return key
 
 
+def _raise_without_api_key(response: requests.Response) -> None:
+    try:
+        response.raise_for_status()
+    except requests.HTTPError as exc:
+        raise RuntimeError(f"Windsor API error {response.status_code}: {response.text[:200]}") from exc
+
+
 def get_insights(account_id: str, fields: list[str], date_preset: str = "last_7dT") -> list[dict]:
     response = requests.get(
         f"{API_BASE}/instagram",
         params={
             "api_key": _api_key(),
-            "accounts": account_id,
+            "select_accounts": account_id,
             "fields": ",".join(fields),
             "date_preset": date_preset,
         },
         timeout=TIMEOUT_SECONDS,
     )
-    response.raise_for_status()
+    _raise_without_api_key(response)
     body = response.json()
     return body["data"] if isinstance(body, dict) else body
 
@@ -54,5 +61,5 @@ def post_video(
         json=payload,
         timeout=TIMEOUT_SECONDS,
     )
-    response.raise_for_status()
+    _raise_without_api_key(response)
     return response.json()

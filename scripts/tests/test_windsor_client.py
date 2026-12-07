@@ -1,3 +1,5 @@
+import pytest
+
 from windsor_client import get_insights, post_video
 
 
@@ -8,6 +10,36 @@ def test_get_insights_returns_list(requests_mock):
     )
     result = get_insights("17841460958965215", ["media_id", "media_views"])
     assert result == [{"media_id": "1", "media_views": 10}]
+
+
+def test_get_insights_uses_select_accounts_param(requests_mock):
+    m = requests_mock.get("https://connectors.windsor.ai/instagram", json={"data": []})
+    get_insights("17841460958965215", ["media_id"])
+    assert m.last_request.qs["select_accounts"] == ["17841460958965215"]
+
+
+def test_get_insights_error_does_not_leak_api_key(requests_mock):
+    requests_mock.get(
+        "https://connectors.windsor.ai/instagram",
+        status_code=401,
+        json={"error": "unauthorized"},
+    )
+    with pytest.raises(RuntimeError) as exc_info:
+        get_insights("17841460958965215", ["media_id"])
+    assert "test-key" not in str(exc_info.value)
+    assert "api_key" not in str(exc_info.value)
+
+
+def test_post_video_error_does_not_leak_api_key(requests_mock):
+    requests_mock.post(
+        "https://connectors.windsor.ai/instagram/actions",
+        status_code=401,
+        json={"error": "unauthorized"},
+    )
+    with pytest.raises(RuntimeError) as exc_info:
+        post_video("17841460958965215", "https://x/video.mp4", "caption")
+    assert "test-key" not in str(exc_info.value)
+    assert "api_key" not in str(exc_info.value)
 
 
 def test_post_video_dry_run_does_not_call_api(requests_mock):
