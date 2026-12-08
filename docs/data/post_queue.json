@@ -34,12 +34,13 @@
   {
     "id": "q7",
     "order": 7,
-    "status": "pending",
+    "status": "posted",
     "video_url": "https://raw.githubusercontent.com/yumaimai58720-code/ig-reel-media/main/videos/interview_talk_v1.mp4",
     "caption": "面接、うまく話せてますか？\n落ちる人には共通の話し方があります。今日から直せるものばかり。\n\n保存して、次の面接の前に見返してください。\n\n#転職 #就活 #面接対策 #面接 #転職活動 #キャリア",
     "title": "面接で落ちる人がやりがちな話し方(Muse新フォーマット)",
     "cover_url": "https://raw.githubusercontent.com/yumaimai58720-code/ig-reel-media/main/thumbnails/interview_talk_v1.jpg",
-    "is_ai_generated": true
+    "is_ai_generated": true,
+    "posted_at": "2026-12-08T10:45:19.238051+00:00"
   },
   {
     "id": "q8",
