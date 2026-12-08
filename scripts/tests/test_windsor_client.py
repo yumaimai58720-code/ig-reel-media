@@ -71,3 +71,19 @@ def test_post_video_omits_cover_url_and_ai_flag_when_not_given(requests_mock):
     sent = m.last_request.json()
     assert "cover_url" not in sent["params"]
     assert "is_ai_generated" not in sent["params"]
+
+
+def test_post_video_uses_a_longer_timeout_than_get_insights(mocker):
+    import windsor_client
+
+    post_spy = mocker.patch.object(windsor_client.requests, "post")
+    post_spy.return_value.json.return_value = {"ok": True}
+    post_video("17841460958965215", "https://x/video.mp4", "caption")
+    post_timeout = post_spy.call_args.kwargs["timeout"]
+
+    get_spy = mocker.patch.object(windsor_client.requests, "get")
+    get_spy.return_value.json.return_value = {"data": []}
+    get_insights("17841460958965215", ["media_id"])
+    get_timeout = get_spy.call_args.kwargs["timeout"]
+
+    assert post_timeout > get_timeout

@@ -4,6 +4,7 @@ import requests
 
 API_BASE = "https://connectors.windsor.ai"
 TIMEOUT_SECONDS = 30
+POST_VIDEO_TIMEOUT_SECONDS = 120
 
 
 def _api_key() -> str:
@@ -59,7 +60,7 @@ def post_video(
         f"{API_BASE}/instagram/actions",
         params={"api_key": _api_key()},
         json=payload,
-        timeout=TIMEOUT_SECONDS,
+        timeout=POST_VIDEO_TIMEOUT_SECONDS,
     )
     _raise_without_api_key(response)
     return response.json()
