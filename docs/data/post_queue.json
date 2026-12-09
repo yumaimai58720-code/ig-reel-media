@@ -45,12 +45,13 @@
   {
     "id": "q8",
     "order": 8,
-    "status": "pending",
+    "status": "posted",
     "video_url": "https://raw.githubusercontent.com/yumaimai58720-code/ig-reel-media/main/videos/salary_negotiation_v1.mp4",
     "caption": "給与交渉、できてますか？\nある一言によって損している人が多くいます。今日から言い方を変えられます。\n\n保存して、次の交渉のときに試してみてください。\n\n#転職 #給与交渉 #キャリア #転職活動 #働き方 #年収",
     "title": "給与交渉、この一言で損してるかも(Muse新フォーマット)",
     "cover_url": "https://raw.githubusercontent.com/yumaimai58720-code/ig-reel-media/main/thumbnails/salary_negotiation_v1.jpg",
-    "is_ai_generated": true
+    "is_ai_generated": true,
+    "posted_at": "2026-12-09T10:59:39.413770+00:00"
   },
   {
     "id": "q9",
