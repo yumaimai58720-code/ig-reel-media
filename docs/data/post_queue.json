@@ -56,12 +56,13 @@
   {
     "id": "q9",
     "order": 9,
-    "status": "pending",
+    "status": "posted",
     "video_url": "https://raw.githubusercontent.com/yumaimai58720-code/ig-reel-media/main/videos/ai_talent_v1.mp4",
     "caption": "「生成AI活用人材歓迎」、この文言を見たことはありませんか？\n実はこれ、重要なサインです。\n\n保存して、求人票を見るときの参考にしてください。\n\n#転職 #就活 #生成AI #求人票の見方 #キャリア #転職活動",
     "title": "求人票の「AI活用人材歓迎」の本当の意味(Muse新フォーマット)",
     "cover_url": "https://raw.githubusercontent.com/yumaimai58720-code/ig-reel-media/main/thumbnails/ai_talent_v1.jpg",
-    "is_ai_generated": true
+    "is_ai_generated": true,
+    "posted_at": "2026-12-11T14:50:19.595479+00:00"
   },
   {
     "id": "q10",
