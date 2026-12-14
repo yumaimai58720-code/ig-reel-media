@@ -67,12 +67,13 @@
   {
     "id": "q10",
     "order": 10,
-    "status": "pending",
+    "status": "posted",
     "video_url": "https://raw.githubusercontent.com/yumaimai58720-code/ig-reel-media/main/videos/resignation_talk_v1.mp4",
     "caption": "退職を切り出すとき、言い方ひとつで印象が変わります。\n「考え中です」という曖昧な言い方は、交渉の余地があると受け取られがち。\n\n保存して、いざという時のために観ておいてください。\n\n#転職 #退職 #転職活動 #キャリア #働き方 #退職後述",
     "title": "退職を切り出す言い方で変わる(Muse新フォーマット)",
     "cover_url": "https://raw.githubusercontent.com/yumaimai58720-code/ig-reel-media/main/thumbnails/resignation_talk_v1.jpg",
-    "is_ai_generated": true
+    "is_ai_generated": true,
+    "posted_at": "2026-12-14T13:47:28.087362+00:00"
   },
   {
     "id": "q11",
