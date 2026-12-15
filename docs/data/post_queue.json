@@ -78,11 +78,12 @@
   {
     "id": "q11",
     "order": 11,
-    "status": "pending",
+    "status": "posted",
     "video_url": "https://raw.githubusercontent.com/yumaimai58720-code/ig-reel-media/main/videos/agent_relationship_v1.mp4",
     "caption": "転職エージェントに全部お任せにしていると、損をすることがあります。\n紹介した企業に転職が決まると報酬を受け取る仕組みのため、必ずしも自分に最適な提案とは限りません。\n\n保存して、気になる条件は自分でも確認してみてください。\n\n#転職 #転職活動 #転職エージェント #キャリア #求人 #転職活動中",
     "title": "転職エージェントとの付き合い方で損してるかも(Muse新フォーマット)",
     "cover_url": "https://raw.githubusercontent.com/yumaimai58720-code/ig-reel-media/main/thumbnails/agent_relationship_v1.jpg",
-    "is_ai_generated": true
+    "is_ai_generated": true,
+    "posted_at": "2026-12-15T19:23:05.791946+00:00"
   }
 ]
